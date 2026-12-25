@@ -1,1 +1,695 @@
-diet-allergy-diary
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>皮膚好朋友｜飲食日記與過敏追蹤</title>
+<style>
+:root {
+--bg: #f6f8f5;
+--card: #ffffff;
+--text: #22302a;
+--muted: #617269;
+--primary: #3b7a62;
+--primary-soft: #e6f2ec;
+--accent: #d97742;
+--accent-soft: #fdf0e8;
+--danger: #b84a39;
+--danger-soft: #fbeae7;
+--border: #dfe8e2;
+--radius: 16px;
+--shadow: 0 6px 20px rgba(34, 48, 42, 0.06);
+}
+
+* { box-sizing: border-box; }
+
+body {
+margin: 0;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+background: var(--bg);
+color: var(--text);
+line-height: 1.55;
+padding-bottom: 48px;
+}
+
+.app {
+max-width: 780px;
+margin: 0 auto;
+padding: 16px;
+}
+
+header {
+background: linear-gradient(135deg, #3b7a62, #55987e);
+color: #fff;
+border-radius: 20px;
+padding: 20px;
+box-shadow: var(--shadow);
+margin-bottom: 14px;
+}
+
+header h1 {
+margin: 0 0 6px;
+font-size: 1.35rem;
+letter-spacing: 0.02em;
+}
+
+header p {
+margin: 0;
+font-size: 0.92rem;
+opacity: 0.95;
+}
+
+.tabs {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 8px;
+margin-bottom: 14px;
+}
+
+.tab-btn {
+border: 1px solid var(--border);
+background: var(--card);
+color: var(--text);
+padding: 11px 8px;
+border-radius: 12px;
+font-weight: 600;
+font-size: 0.94rem;
+cursor: pointer;
+}
+
+.tab-btn.active {
+background: var(--primary);
+color: #fff;
+border-color: var(--primary);
+}
+
+.card {
+background: var(--card);
+border: 1px solid var(--border);
+border-radius: var(--radius);
+padding: 16px;
+box-shadow: var(--shadow);
+margin-bottom: 14px;
+}
+
+.card h2 {
+margin: 0 0 12px;
+font-size: 1.08rem;
+}
+
+.grid-2 {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 12px;
+}
+
+@media (max-width: 600px) {
+.grid-2 { grid-template-columns: 1fr; }
+}
+
+label {
+display: block;
+font-size: 0.88rem;
+font-weight: 600;
+margin-bottom: 5px;
+color: var(--muted);
+}
+
+input, select, textarea {
+width: 100%;
+padding: 10px 12px;
+border: 1px solid var(--border);
+border-radius: 10px;
+font-size: 0.96rem;
+color: var(--text);
+background: #fff;
+}
+
+textarea { min-height: 72px; resize: vertical; }
+
+.chips {
+display: flex;
+flex-wrap: wrap;
+gap: 8px;
+margin-top: 6px;
+}
+
+.chip {
+border: 1px solid var(--border);
+background: var(--bg);
+color: var(--text);
+padding: 6px 11px;
+border-radius: 999px;
+font-size: 0.86rem;
+cursor: pointer;
+}
+
+.chip.selected {
+background: var(--accent-soft);
+border-color: var(--accent);
+color: #8f3f13;
+font-weight: 700;
+}
+
+.range-row {
+display: flex;
+align-items: center;
+gap: 12px;
+}
+
+.score-badge {
+min-width: 58px;
+text-align: center;
+padding: 6px 10px;
+border-radius: 999px;
+font-weight: 700;
+background: var(--primary-soft);
+color: var(--primary);
+}
+
+.score-badge.high {
+background: var(--danger-soft);
+color: var(--danger);
+}
+
+.actions {
+display: flex;
+flex-wrap: wrap;
+gap: 10px;
+margin-top: 14px;
+}
+
+button.primary {
+background: var(--primary);
+color: #fff;
+border: none;
+padding: 11px 18px;
+border-radius: 11px;
+font-weight: 700;
+font-size: 0.96rem;
+cursor: pointer;
+}
+
+button.secondary {
+background: var(--bg);
+color: var(--text);
+border: 1px solid var(--border);
+padding: 10px 14px;
+border-radius: 11px;
+font-weight: 600;
+font-size: 0.9rem;
+cursor: pointer;
+}
+
+button.danger {
+background: var(--danger-soft);
+color: var(--danger);
+border: 1px solid #ecc6c0;
+padding: 7px 11px;
+border-radius: 9px;
+font-size: 0.84rem;
+cursor: pointer;
+}
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+.suspect-item {
+border: 1px solid var(--border);
+border-radius: 12px;
+padding: 12px 14px;
+margin-bottom: 10px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 12px;
+}
+
+.suspect-name { font-weight: 700; font-size: 1rem; }
+.suspect-meta { font-size: 0.85rem; color: var(--muted); }
+
+.risk-pill {
+padding: 5px 10px;
+border-radius: 999px;
+font-size: 0.82rem;
+font-weight: 700;
+white-space: nowrap;
+}
+
+.risk-high { background: var(--danger-soft); color: var(--danger); }
+.risk-mid { background: var(--accent-soft); color: #9a4718; }
+.risk-low { background: var(--primary-soft); color: var(--primary); }
+
+.log-item {
+border: 1px solid var(--border);
+border-radius: 12px;
+padding: 12px 14px;
+margin-bottom: 10px;
+}
+
+.log-top {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 8px;
+margin-bottom: 6px;
+font-size: 0.88rem;
+color: var(--muted);
+}
+
+.log-foods { font-weight: 700; margin-bottom: 4px; }
+.note { font-size: 0.85rem; color: var(--muted); }
+
+canvas {
+width: 100%;
+height: 220px;
+border: 1px solid var(--border);
+border-radius: 12px;
+background: #fcfdfb;
+}
+
+.toast {
+position: fixed;
+left: 50%;
+bottom: 20px;
+transform: translateX(-50%);
+background: #22302a;
+color: #fff;
+padding: 10px 16px;
+border-radius: 999px;
+font-size: 0.9rem;
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.25s ease;
+z-index: 99;
+}
+
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<h1>皮膚好朋友｜飲食日記與過敏追蹤</h1>
+<p>記錄每天吃下肚的食物與皮膚搔癢變化，用「隔日延遲關聯」找出你的潛在地雷食物。</p>
+</header>
+
+<div class="tabs" role="tablist">
+<button class="tab-btn active" data-tab="log">今日紀錄</button>
+<button class="tab-btn" data-tab="analyze">地雷分析</button>
+<button class="tab-btn" data-tab="history">歷史與匯出</button>
+</div>
+
+<!-- 分頁 1：今日紀錄 -->
+<section id="panel-log" class="panel active">
+<div class="card">
+<h2>新增飲食與搔癢紀錄</h2>
+<form id="entry-form">
+<div class="grid-2">
+<div>
+<label for="date">日期</label>
+<input type="date" id="date" required />
+</div>
+<div>
+<label for="meal">餐別</label>
+<select id="meal">
+<option value="早餐">早餐</option>
+<option value="午餐">午餐</option>
+<option value="晚餐">晚餐</option>
+<option value="點心／飲料">點心／飲料</option>
+</select>
+</div>
+</div>
+
+<div style="margin-top: 12px;">
+<label for="foods">吃下肚的食物（以逗號、頓號或空白分隔）</label>
+<input type="text" id="foods" placeholder="例如：蝦子、拿鐵、番茄、花生" required />
+<div class="chips" id="quick-chips"></div>
+</div>
+
+<div style="margin-top: 12px;">
+<label for="itch">當下／近 24 小時皮膚搔癢程度（0 無感 ～ 10 極癢）</label>
+<div class="range-row">
+<input type="range" id="itch" min="0" max="10" value="2" />
+<span id="itch-badge" class="score-badge">2 / 10</span>
+</div>
+</div>
+
+<div style="margin-top: 12px;">
+<label for="symptom">皮膚部位或備註（選填）</label>
+<textarea id="symptom" placeholder="例如：手肘內側泛紅、熬夜、吹冷氣後較癢"></textarea>
+</div>
+
+<div class="actions">
+<button type="submit" class="primary">儲存紀錄</button>
+<button type="button" class="secondary" id="btn-sample">載入 7 天範例資料</button>
+</div>
+</form>
+</div>
+</section>
+
+<!-- 分頁 2：地雷分析 -->
+<section id="panel-analyze" class="panel">
+<div class="card">
+<h2>近期皮膚搔癢趨勢圖</h2>
+<canvas id="trend-canvas" width="720" height="220"></canvas>
+<p class="note" style="margin-top: 8px;">以每日最高搔癢分數繪製；延遲過敏常在進食後 6～24 小時浮現。</p>
+</div>
+
+<div class="card">
+<h2>潛在地雷食物排行榜</h2>
+<div id="suspect-list"></div>
+<p class="note">說明：此分析僅供自我觀察與就醫參考，不取代皮膚科醫師或過敏原檢測。</p>
+</div>
+</section>
+
+<!-- 分頁 3：歷史與匯出 -->
+<section id="panel-history" class="panel">
+<div class="card">
+<h2>資料管理與匯出</h2>
+<div class="actions" style="margin-top: 0;">
+<button type="button" class="secondary" id="btn-export">匯出 CSV</button>
+<button type="button" class="danger" id="btn-clear">清空所有紀錄</button>
+</div>
+</div>
+<div class="card">
+<h2>歷史紀錄列表</h2>
+<div id="history-list"></div>
+</div>
+</section>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const STORAGE_KEY = "diet_allergy_diary_v1";
+const COMMON_TRIGGERS = ["蝦蟹海鮮", "牛奶拿鐵", "蛋", "花生堅果", "芒果", "番茄", "酒精", "辣食", "帶殼魚"];
+
+const SAMPLE_DATA = [
+{ id: "s1", date: offsetDate(-6), meal: "晚餐", foods: ["白飯", "烤雞胸", "青菜"], itch: 2, symptom: "狀況穩定" },
+{ id: "s2", date: offsetDate(-5), meal: "午餐", foods: ["蝦蟹海鮮", "炒麵"], itch: 3, symptom: "剛吃完無感" },
+{ id: "s3", date: offsetDate(-4), meal: "早餐", foods: ["牛奶拿鐵", "吐司"], itch: 7, symptom: "前臂泛紅搔癢" },
+{ id: "s4", date: offsetDate(-3), meal: "晚餐", foods: ["芒果", "優格"], itch: 6, symptom: "脖子微癢" },
+{ id: "s5", date: offsetDate(-2), meal: "午餐", foods: ["番茄", "義大利麵"], itch: 3, symptom: "漸漸退紅" },
+{ id: "s6", date: offsetDate(-1), meal: "晚餐", foods: ["花生堅果", "酒精"], itch: 8, symptom: "晚上較癢" },
+{ id: "s7", date: offsetDate(0), meal: "早餐", foods: ["燕麥", "豆漿"], itch: 5, symptom: "持續觀察中" }
+];
+
+function offsetDate(days) {
+const d = new Date();
+d.setDate(d.getDate() + days);
+return d.toISOString().slice(0, 10);
+}
+
+function showToast(msg) {
+const el = document.getElementById("toast");
+el.textContent = msg;
+el.classList.add("show");
+clearTimeout(window._toastTimer);
+window._toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+function loadEntries() {
+try {
+const raw = localStorage.getItem(STORAGE_KEY);
+if (!raw) return [...SAMPLE_DATA];
+const parsed = JSON.parse(raw);
+return Array.isArray(parsed) ? parsed : [...SAMPLE_DATA];
+} catch {
+return [...SAMPLE_DATA];
+}
+}
+
+function saveEntries(entries) {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+}
+
+let entries = loadEntries();
+
+// 初始化日期與快選標籤
+document.getElementById("date").value = offsetDate(0);
+const chipsWrap = document.getElementById("quick-chips");
+const foodsInput = document.getElementById("foods");
+
+COMMON_TRIGGERS.forEach((tag) => {
+const btn = document.createElement("button");
+btn.type = "button";
+btn.className = "chip";
+btn.textContent = "+ " + tag;
+btn.addEventListener("click", () => {
+const current = foodsInput.value.split(/[、,，\s]+/).map((s) => s.trim()).filter(Boolean);
+if (!current.includes(tag)) {
+current.push(tag);
+foodsInput.value = current.join("、");
+btn.classList.add("selected");
+}
+});
+chipsWrap.appendChild(btn);
+});
+
+const itchRange = document.getElementById("itch");
+const itchBadge = document.getElementById("itch-badge");
+function updateItchBadge() {
+const v = Number(itchRange.value);
+itchBadge.textContent = `${v} / 10`;
+itchBadge.classList.toggle("high", v >= 6);
+}
+itchRange.addEventListener("input", updateItchBadge);
+updateItchBadge();
+
+// 分頁切換
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+btn.addEventListener("click", () => {
+document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+btn.classList.add("active");
+document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+if (btn.dataset.tab === "analyze") renderAnalysis();
+if (btn.dataset.tab === "history") renderHistory();
+});
+});
+
+// 表單送出
+document.getElementById("entry-form").addEventListener("submit", (e) => {
+e.preventDefault();
+const foods = foodsInput.value
+.split(/[、,，\s]+/)
+.map((s) => s.trim())
+.filter(Boolean);
+if (!foods.length) return;
+
+entries.push({
+id: String(Date.now()),
+date: document.getElementById("date").value,
+meal: document.getElementById("meal").value,
+foods,
+itch: Number(itchRange.value),
+symptom: document.getElementById("symptom").value.trim()
+});
+
+saveEntries(entries);
+foodsInput.value = "";
+document.getElementById("symptom").value = "";
+document.querySelectorAll(".chip").forEach((c) => c.classList.remove("selected"));
+showToast("已儲存這筆紀錄");
+});
+
+document.getElementById("btn-sample").addEventListener("click", () => {
+entries = [...SAMPLE_DATA];
+saveEntries(entries);
+showToast("已載入 7 天範例資料");
+});
+
+function computeDailyMaxItch() {
+const map = new Map();
+for (const item of entries) {
+const prev = map.get(item.date) ?? 0;
+if (item.itch > prev) map.set(item.date, item.itch);
+}
+return map;
+}
+
+function renderTrendChart(dailyMap) {
+const canvas = document.getElementById("trend-canvas");
+const ctx = canvas.getContext("2d");
+const w = canvas.width;
+const h = canvas.height;
+ctx.clearRect(0, 0, w, h);
+
+const dates = Array.from(dailyMap.keys()).sort().slice(-10);
+if (!dates.length) {
+ctx.fillStyle = "#617269";
+ctx.font = "16px sans-serif";
+ctx.fillText("尚無紀錄可繪製趨勢圖", 24, 115);
+return;
+}
+
+const padL = 44, padR = 24, padT = 24, padB = 38;
+const plotW = w - padL - padR;
+const plotH = h - padT - padB;
+
+// 水平格線 (0, 5, 10)
+ctx.strokeStyle = "#e2ebe6";
+ctx.lineWidth = 1;
+[0, 5, 10].forEach((val) => {
+const y = padT + plotH - (val / 10) * plotH;
+ctx.beginPath();
+ctx.moveTo(padL, y);
+ctx.lineTo(w - padR, y);
+ctx.stroke();
+
+ctx.fillStyle = "#617269";
+ctx.font = "12px sans-serif";
+ctx.fillText(String(val), 14, y + 4);
+});
+
+const points = dates.map((d, i) => {
+const x = dates.length === 1 ? padL + plotW / 2 : padL + (i / (dates.length - 1)) * plotW;
+const val = dailyMap.get(d);
+const y = padT + plotH - (val / 10) * plotH;
+return { x, y, d, val };
+});
+
+ctx.strokeStyle = "#d97742";
+ctx.lineWidth = 3;
+ctx.beginPath();
+points.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+ctx.stroke();
+
+points.forEach((p) => {
+ctx.fillStyle = p.val >= 6 ? "#b84a39" : "#3b7a62";
+ctx.beginPath();
+ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2);
+ctx.fill();
+
+ctx.fillStyle = "#617269";
+ctx.font = "11px sans-serif";
+ctx.fillText(p.d.slice(5), p.x - 16, h - 12);
+});
+}
+
+function renderAnalysis() {
+const dailyMap = computeDailyMaxItch();
+renderTrendChart(dailyMap);
+
+const stats = new Map();
+for (const item of entries) {
+const nextDay = offsetDateFrom(item.date, 1);
+const nextItch = dailyMap.get(nextDay) ?? item.itch;
+const score = item.itch * 0.4 + nextItch * 0.6;
+
+for (const food of item.foods) {
+const s = stats.get(food) || { count: 0, sumScore: 0, highNext: 0 };
+s.count += 1;
+s.sumScore += score;
+if (nextItch >= 6 || item.itch >= 6) s.highNext += 1;
+stats.set(food, s);
+}
+}
+
+const listEl = document.getElementById("suspect-list");
+const ranked = Array.from(stats.entries())
+.map(([food, s]) => ({ food, count: s.count, avg: s.sumScore / s.count, highNext: s.highNext }))
+.sort((a, b) => b.avg - a.avg);
+
+if (!ranked.length) {
+listEl.innerHTML = '<p class="note">還沒有足夠的飲食紀錄可以分析。</p>';
+return;
+}
+
+listEl.innerHTML = ranked
+.map((r) => {
+let cls = "risk-low", label = "低關聯";
+if (r.avg >= 6.5) { cls = "risk-high"; label = "高度可疑"; }
+else if (r.avg >= 4.5) { cls = "risk-mid"; label = "留意觀察"; }
+return `
+<div class="suspect-item">
+<div>
+<div class="suspect-name">${escapeHtml(r.food)}</div>
+<div class="suspect-meta">出現 ${r.count} 次・高癢關聯 ${r.highNext} 次・綜合指數 ${r.avg.toFixed(1)}</div>
+</div>
+<span class="risk-pill ${cls}">${label}</span>
+</div>
+`;
+})
+.join("");
+}
+
+function offsetDateFrom(dateStr, addDays) {
+const [y, m, d] = dateStr.split("-").map(Number);
+const dt = new Date(Date.UTC(y, m - 1, d + addDays));
+return dt.toISOString().slice(0, 10);
+}
+
+function escapeHtml(str) {
+return String(str)
+.replace(/&/g, "&amp;")
+.replace(/</g, "&lt;")
+.replace(/>/g, "&gt;")
+.replace(/"/g, "&quot;");
+}
+
+function renderHistory() {
+const listEl = document.getElementById("history-list");
+const sorted = [...entries].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+if (!sorted.length) {
+listEl.innerHTML = '<p class="note">目前沒有歷史紀錄。</p>';
+return;
+}
+
+listEl.innerHTML = sorted
+.map(
+(item) => `
+<div class="log-item">
+<div class="log-top">
+<span>${escapeHtml(item.date)}・${escapeHtml(item.meal)}</span>
+<span>搔癢 ${item.itch}/10</span>
+</div>
+<div class="log-foods">${escapeHtml(item.foods.join("、"))}</div>
+${item.symptom ? `<div class="note">${escapeHtml(item.symptom)}</div>` : ""}
+<div style="margin-top: 8px;">
+<button type="button" class="danger" onclick="deleteEntry('${item.id}')">刪除</button>
+</div>
+</div>
+`
+)
+.join("");
+}
+
+window.deleteEntry = function (id) {
+entries = entries.filter((e) => e.id !== id);
+saveEntries(entries);
+renderHistory();
+showToast("已刪除紀錄");
+};
+
+document.getElementById("btn-export").addEventListener("click", () => {
+const header = ["日期", "餐別", "食物", "搔癢分數", "備註"];
+const rows = entries.map((e) => [
+e.date,
+e.meal,
+e.foods.join("、"),
+e.itch,
+(e.symptom || "").replace(/"/g, '""')
+]);
+const csv = "\uFEFF" + [header, ...rows].map((r) => r.map((c) => `"${c}"`).join(",")).join("\n");
+const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = `diet-allergy-diary-${offsetDate(0)}.csv`;
+a.click();
+URL.revokeObjectURL(url);
+showToast("已下載 CSV 檔案");
+});
+
+document.getElementById("btn-clear").addEventListener("click", () => {
+if (!confirm("確定要清空所有飲食紀錄嗎？")) return;
+entries = [];
+saveEntries(entries);
+renderHistory();
+showToast("已清空紀錄");
+});
+</script>
+</body>
+</html>
